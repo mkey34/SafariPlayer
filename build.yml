@@ -1,0 +1,22 @@
+name: Build SafariPlayer
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: brew install ldid make xz
+      - name: Install Theos roothide
+        run: git clone --recursive https://github.com/roothide/theos.git "$HOME/theos"
+      - name: Build
+        run: |
+          export THEOS="$HOME/theos"
+          unzip -o SafariPlayer-roothide.zip
+          cd SafariPlayer
+          gmake package FINALPACKAGE=1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SafariPlayer-deb
+          path: SafariPlayer/packages/*.deb
+          if-no-files-found: error
